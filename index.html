@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Yadi ❤️</title>
+    <style>
+        body {
+            background: #010103;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Arial', sans-serif;
+            color: white;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Fondo */
+        .stars-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -5; 
+            background: radial-gradient(circle at center, #1b0a2e 0%, #010103 100%);
+            pointer-events: none;
+        }
+
+        /* LUCES MÁGICAS (500 Partículas) */
+        .luz {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            /* Usamos translates para mejor rendimiento con tantas luces */
+            animation: flotar var(--d) linear infinite;
+            filter: blur(1px);
+            opacity: 0;
+            will-change: transform;
+        }
+
+        @keyframes flotar {
+            0% { transform: translateY(110vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-15vh) translateX(var(--drift)); opacity: 0; }
+        }
+
+        #interfazPrincipal, #universo {
+            width: 100%; height: 100%;
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #interfazPrincipal { z-index: 100; }
+        #universo { z-index: 500; display: none; background: #000; }
+
+        h1 { 
+            font-size: 1.6rem; 
+            margin-bottom: 50px;
+            text-shadow: 0 0 15px #ff2e63;
+            text-align: center;
+            padding: 0 25px;
+            line-height: 1.4;
+        }
+
+        .contenedor-botones {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        button {
+            padding: 15px 45px;
+            font-size: 1.4rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            z-index: 1000;
+        }
+
+        #btnSi { background: white; color: #ff2e63; box-shadow: 0 0 25px rgba(255,255,255,0.4); top: 0; }
+        #btnNo { background: #333; color: #bbb; top: 100px; transition: 0.15s ease-out; }
+
+        .mensaje-final {
+            font-size: 2.2rem;
+            text-align: center;
+            width: 85%;
+            z-index: 600;
+            text-shadow: 0 0 20px #ff2e63, 0 0 40px #fff;
+            pointer-events: none;
+        }
+
+        .frase-flotante {
+            position: absolute;
+            white-space: nowrap;
+            color: rgba(255, 255, 255, 0.98);
+            font-weight: bold;
+            pointer-events: none;
+            animation: flotarFrase var(--d) linear infinite;
+            z-index: 550;
+            will-change: transform;
+        }
+
+        @keyframes flotarFrase {
+            from { transform: translateY(110vh); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to { transform: translateY(-20vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars-container" id="starsFondo"></div>
+
+    <div id="interfazPrincipal">
+        <h1>¿Te gustaría acompañarme toda la vida? ✨💖</h1>
+        <div class="contenedor-botones">
+            <button id="btnSi" onclick="mostrarUniverso()">SÍ 💖</button>
+            <button id="btnNo" onmouseover="moverBoton()" ontouchstart="moverBoton()">No</button>
+        </div>
+    </div>
+
+    <div id="universo">
+        <div class="stars-container" id="starsFinal"></div>
+        <div class="mensaje-final">¡SABÍA QUE DIRÍAS QUE SÍ! ❤️</div>
+    </div>
+
+    <script>
+        const colors = ['#ff4d4d', '#ff85a1', '#85e3ff']; 
+
+        function crearLuces(contenedor, cantidad) {
+            const fragmento = document.createDocumentFragment(); // Para mejor rendimiento al insertar muchas luces
+            for (let i = 0; i < cantidad; i++) {
+                const luz = document.createElement('div');
+                luz.className = 'luz';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = (Math.random() * 3 + 2) + 'px'; // Ligeramente más pequeñas para no saturar
+                
+                luz.style.width = size;
+                luz.style.height = size;
+                luz.style.background = color;
+                luz.style.boxShadow = `0 0 8px ${color}`;
+                luz.style.left = Math.random() * 100 + 'vw';
+                
+                // Distribución total desde el inicio
+                luz.style.top = Math.random() * 100 + 'vh';
+                // Animación más rápida para las luces
+                luz.style.setProperty('--d', (Math.random() * 4 + 4) + 's');
+                luz.style.setProperty('--drift', (Math.random() * 40 - 20) + 'vw');
+                
+                // Delay negativo agresivo para que parezca que ya estaban ahí
+                luz.style.animationDelay = -(Math.random() * 8) + 's';
+                
+                fragmento.appendChild(luz);
+            }
+            contenedor.appendChild(fragmento);
+        }
+
+        // 200 luces base
+        crearLuces(document.body, 200);
+
+        function moverBoton() {
+            const btnNo = document.getElementById('btnNo');
+            const maxX = window.innerWidth - btnNo.offsetWidth - 30;
+            const maxY = window.innerHeight - btnNo.offsetHeight - 30;
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = Math.max(15, Math.floor(Math.random() * maxX)) + 'px';
+            btnNo.style.top = Math.max(15, Math.floor(Math.random() * maxY)) + 'px';
+        }
+
+        function mostrarUniverso() {
+            document.getElementById('interfazPrincipal').style.display = 'none';
+            const uni = document.getElementById('universo');
+            uni.style.display = 'flex';
+            
+            // Refuerzo MASIVO de luces (Total 500)
+            crearLuces(uni, 300);
+
+            const frases = [
+                "me haces muy feliz ❤️", "te amo ✨", "no me arrepiento de conocerte 🌹",
+                "te amo morenita 😍", "me gustas mucho 🦖", "I Love ❤️", 
+                "solo tu ✨", "me encantas 💖", "siempre te ame yadi 🦖", 
+                "eres mi persona favorita ✨", "siempre te espere ❤️", "te amo mucho 🦖",
+                "mi niña hermosa 💖", "me gustas demasiado ✨", "te amo morenita 🌹",
+                "gracias por estar aquí ✨", "eres mi mundo 💖", "juntos por siempre 🦖",
+                "mi amor eterno ❤️", "me robaste el corazón ✨", "eres mi sol ☀️",
+                "te extraño 🦖", "quiero verte ya ❤️", "me haces falta 🌹"
+            ];
+            
+            // Velocidad ULTRA rápida de aparición (70ms)
+            frases.forEach((txt, i) => {
+                setTimeout(() => {
+                    let p = document.createElement('div');
+                    p.className = 'frase-flotante';
+                    p.innerText = txt;
+                    p.style.left = Math.random() * 65 + 15 + 'vw';
+                    // Animación más rápida de las frases (5s promedio)
+                    p.style.setProperty('--d', (Math.random() * 2 + 4) + 's');
+                    p.style.fontSize = (Math.random() * 0.3 + 1.2) + 'rem';
+                    uni.appendChild(p);
+                }, i * 70); 
+            });
+        }
+    </script>
+</body>
+</html>
